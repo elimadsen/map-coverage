@@ -199,7 +199,7 @@ class CoverageMapGenerator:
         
         svg_lines = []
         svg_lines.append('<?xml version="1.0" encoding="UTF-8"?>')
-        svg_lines.append('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600">')
+        svg_lines.append('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" preserveAspectRatio="xMidYMid meet" style="display:block;margin:0 auto;max-width:100%;height:auto;">')
         
         # Background
         if self.background == "transparent":
@@ -339,7 +339,7 @@ class CoverageMapGenerator:
     def _generate_blank_svg(self) -> str:
         """Generate a blank SVG when no data is available."""
         return f'''<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" preserveAspectRatio="xMidYMid meet" style="display:block;margin:0 auto;max-width:100%;height:auto;">
   <rect width="960" height="600" fill="{self.base_color}" />
   <text x="480" y="300" text-anchor="middle" fill="gray">No map data available</text>
 </svg>'''
@@ -416,6 +416,8 @@ class CoverageMapGenerator:
         paths = []
         geom_type = geom.get("type", "")
         minx, miny, maxx, maxy = bounds
+        if (maxx - minx) <= 0 or (maxy - miny) <= 0:
+            return paths
         scale_x = width / (maxx - minx)
         scale_y = height / (maxy - miny)
         
@@ -679,7 +681,7 @@ class CoverageMapGenerator:
                         if len(poly) >= 2:
                             if fill:
                                 draw.polygon(poly, fill=fill)
-                            if stroke:
+                            if stroke and stroke_width > 0:
                                 # Pillow line widths are integer-only; scale a touch so
                                 # thin SVG borders remain visible after downscaling.
                                 line_width = max(1, int(round(stroke_width * 2)))
