@@ -122,6 +122,18 @@ def confirm_export_png() -> bool:
             print("Please enter 'y' or 'n'")
 
 
+def confirm_export_interactive() -> bool:
+    """Ask user if they want to export an interactive HTML map as well."""
+    while True:
+        response = input("\nExport interactive HTML as well? (y/n): ").strip().lower()
+        if response in ("y", "yes"):
+            return True
+        elif response in ("n", "no"):
+            return False
+        else:
+            print("Please enter 'y' or 'n'")
+
+
 def get_output_filename() -> str:
     """
     Prompt user for output filename (without extension).

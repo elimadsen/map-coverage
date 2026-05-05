@@ -12,7 +12,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from map_generator import CoverageMapGenerator
-from cli import get_county_input, confirm_export_png, get_output_filename
+from cli import get_county_input, confirm_export_png, confirm_export_interactive, get_output_filename
 
 
 def _env_to_bool(value: str) -> bool:
@@ -37,6 +37,10 @@ def main():
     background_color = os.getenv("BACKGROUND_COLOR", "transparent")
     border_color = os.getenv("BORDER_COLOR", "#ffffff")
     border_width = float(os.getenv("BORDER_WIDTH", "0.8"))
+    interactive_hover_scale = float(os.getenv("INTERACTIVE_HOVER_SCALE", "1.035"))
+    interactive_animation_ms = int(os.getenv("INTERACTIVE_ANIMATION_MS", "240"))
+    interactive_blur_px = float(os.getenv("INTERACTIVE_BLUR_PX", "2.5"))
+    interactive_label_min_area = float(os.getenv("INTERACTIVE_LABEL_MIN_AREA", "350"))
     data_refresh_days = int(os.getenv("DATA_REFRESH_DAYS", "30"))
     force_data_refresh = _env_to_bool(os.getenv("FORCE_DATA_REFRESH", "false"))
     
@@ -47,6 +51,10 @@ def main():
     print(f"  Background: {background_color}")
     print(f"  Border color: {border_color}")
     print(f"  Border width: {border_width}")
+    print(f"  Interactive hover scale: {interactive_hover_scale}")
+    print(f"  Interactive animation ms: {interactive_animation_ms}")
+    print(f"  Interactive blur px: {interactive_blur_px}")
+    print(f"  Interactive label min area: {interactive_label_min_area}")
     print(f"  Data refresh days: {data_refresh_days}")
     print(f"  Force data refresh: {force_data_refresh}")
     
@@ -59,6 +67,10 @@ def main():
         background_color,
         border_color=border_color,
         border_width=border_width,
+        interactive_hover_scale=interactive_hover_scale,
+        interactive_animation_ms=interactive_animation_ms,
+        interactive_blur_px=interactive_blur_px,
+        interactive_label_min_area=interactive_label_min_area,
         data_refresh_days=data_refresh_days,
         force_data_refresh=force_data_refresh,
     )
@@ -102,6 +114,10 @@ def main():
     if confirm_export_png():
         png_path = output_dir / f"{output_filename}.png"
         generator.export_png(svg_content, str(png_path))
+
+    if confirm_export_interactive():
+        interactive_path = output_dir / f"{output_filename}.interactive.html"
+        generator.export_interactive_html(matched_counties, str(interactive_path))
     
     print(f"\n✓ Done! Files saved to {output_dir}")
     print("\nYou can now update the counties in your next run to modify the coverage map.")

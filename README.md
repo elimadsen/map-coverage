@@ -1,6 +1,6 @@
 # US Coverage Map Generator
 
-A command-line tool to generate customizable SVG and PNG maps of the United States with highlighted states and counties.
+A command-line tool to generate customizable SVG, PNG, and interactive HTML maps of the contiguous United States with highlighted states and counties.
 
 Coded with vibes.
 
@@ -14,7 +14,8 @@ Coded with vibes.
   - Individual counties
 - **Transparent background** — Perfect for embedding in presentations or documents
 - **SVG + PNG export** — Generate both vector and raster formats
-- **Configurable colors** — Customize via `.env` file
+- **Optional interactive HTML export** — Hover, click, and drill into county coverage by state
+- **Configurable colors and borders** — Customize via `.env` file
 
 ## Installation
 
@@ -69,7 +70,12 @@ You'll be prompted to:
    Export as PNG as well? (y/n):
    ```
 
-3. **Specify output filename** (default: `coverage_map`):
+3. **Confirm interactive HTML export** (optional):
+   ```
+   Export interactive HTML as well? (y/n):
+   ```
+
+4. **Specify output filename** (default: `coverage_map`):
    ```
    Enter output filename (default: coverage_map):
    ```
@@ -96,6 +102,7 @@ Paste county lines: TX: Dallas, Denton, Johnson, Parker, Tarrant
 
 Generating SVG map...
 Export as PNG as well? (y/n): y
+Export interactive HTML as well? (y/n): y
 Enter output filename (default: coverage_map): my_coverage
 
 ✓ Done! Files saved to output/
@@ -104,6 +111,7 @@ Enter output filename (default: coverage_map): my_coverage
 Output files:
 - `output/my_coverage.svg` — Vector map (scalable, small file size)
 - `output/my_coverage.png` — Raster map (fixed resolution, embeddable)
+- `output/my_coverage.interactive.html` — Standalone interactive map with hover/click state drill-down
 
 ## Configuration
 
@@ -115,9 +123,14 @@ BASE_COLOR=#ffffff
 STATE_HIGHLIGHT=#000000
 COUNTY_HIGHLIGHT=#ff6d01
 BACKGROUND_COLOR=transparent
+BORDER_COLOR=#ffffff
+BORDER_WIDTH=0.8
 
-# PNG Output (optional)
-EXPORT_PNG=false
+# Interactive export tuning
+INTERACTIVE_HOVER_SCALE=1.035
+INTERACTIVE_ANIMATION_MS=240
+INTERACTIVE_BLUR_PX=2.5
+INTERACTIVE_LABEL_MIN_AREA=350
 
 # Data refresh settings
 DATA_REFRESH_DAYS=30
@@ -125,7 +138,7 @@ FORCE_DATA_REFRESH=false
 ```
 
 ### Color Format
-Use 6-digit hex color codes (e.g., `#ff0000` for red).
+Use 6-digit hex color codes (e.g., `#ff0000` for red). `transparent` is also supported for the background.
 
 ## Data Sources
 
@@ -142,13 +155,11 @@ Refresh behavior:
 
 ## Troubleshooting
 
-### "cairosvg not installed" warning
-PNG export requires `cairosvg`. Install it with:
+### PNG export issues
+PNG export uses Pillow only and does not require Cairo or CairoSVG. If PNG output fails, reinstall dependencies with:
 ```bash
-pip install cairosvg
+pip install -r requirements.txt
 ```
-
-If you have trouble installing `cairosvg` on Windows, you may need additional dependencies. Refer to [cairosvg installation docs](https://cairosvg.org/installation/).
 
 ### County not found error
 Ensure you're using the exact county name as it appears in US Census data. County names are case-insensitive. For example:
